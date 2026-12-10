@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f4ef" />
+  <title>Wedding Gift Wishlist</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--paper:#f7f4ef;--ink:#243a32;--muted:#7e827c;--gold:#b89568;--line:#e8e1d8;--green:#2d4038;--white:#fff}
+    *{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",sans-serif}
+    .hero{min-height:330px;padding:62px 22px 72px;text-align:center;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(247,244,239,.62),rgba(247,244,239,.96)),url("https://images.unsplash.com/photo-1606216794074-735e91aa2c92?auto=format&fit=crop&w=1800&q=85") center 48%/cover}
+    .hero-inner{max-width:650px;position:relative}.eyebrow{letter-spacing:.22em;text-transform:uppercase;font-size:10px;color:#68756d}
+    h1{font:600 clamp(38px,6vw,62px)/1.1 "Playfair Display",serif;margin:16px 0 18px;color:#233a32}
+    .intro{max-width:570px;margin:auto;color:#777b76;font-size:14px;line-height:1.9}
+    .wrap{max-width:1120px;margin:-26px auto 70px;padding:0 22px;position:relative}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 0 22px;flex-wrap:wrap}
+    .count{font-size:12px;color:var(--muted)} .filters{display:flex;gap:8px;flex-wrap:wrap}
+    .filter{border:1px solid var(--line);background:#fff9;padding:8px 13px;border-radius:30px;color:#59665f;font:500 11px "DM Sans";cursor:pointer}
+    .filter.active{background:var(--green);color:white;border-color:var(--green)}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+    .card{background:white;border:1px solid #eee9e2;border-radius:11px;overflow:hidden;box-shadow:0 7px 24px rgba(43,52,45,.045);display:flex;flex-direction:column;min-width:0}
+    .photo{height:205px;background:#eee9e2;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover;display:block}
+    .body{padding:18px 18px 17px;display:flex;flex-direction:column;flex:1}
+    .status{align-self:flex-start;border-radius:30px;padding:6px 11px;font-size:10px;letter-spacing:.04em;text-transform:uppercase;background:#edf3ee;color:#54745e;margin-bottom:13px}
+    .status.claimed{background:#f0f0f0;color:#8b8b8b}
+    h2{font-size:15px;line-height:1.45;font-weight:600;margin:0 0 8px;color:#293b34}
+    .gift-spacer{flex:1;min-height:8px}
+    .send{border:0;border-radius:7px;padding:12px 14px;background:var(--green);color:white;font:600 12px "DM Sans";cursor:pointer}
+    .send:hover{background:#40584d}.send:disabled{background:#e8e9e9;color:#8d9290;cursor:not-allowed}
+    .empty{grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--muted)}
+    footer{text-align:center;padding:0 20px 45px;color:#92938d;font-size:11px;line-height:1.8}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(24,34,29,.48);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+    .modal-backdrop.show{display:flex}.modal{width:min(100%,450px);background:#fff;border-radius:13px;padding:26px;box-shadow:0 20px 70px #0003}
+    .modal h3{font:600 27px "Playfair Display",serif;margin:0 0 7px}.modal p{font-size:12px;line-height:1.7;color:#777;margin:0 0 18px}
+    label{display:block;font-size:11px;font-weight:600;color:#56645c;margin:13px 0 6px}
+    input,textarea{width:100%;border:1px solid #e4e2dc;border-radius:7px;padding:11px;font:13px "DM Sans";outline:none}
+    input:focus,textarea:focus{border-color:#8b9a8e}textarea{resize:vertical;min-height:70px}
+    .modal-actions{display:flex;gap:9px;margin-top:19px}.modal-actions button{flex:1}
+    .cancel{background:#f0efeb;color:#536057}.notice{font-size:11px;color:#888;margin-top:12px}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#263c33;color:white;padding:12px 17px;border-radius:8px;font-size:12px;display:none;z-index:20;max-width:90%;text-align:center}
+    .toast.show{display:block}
+    @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:560px){.hero{min-height:300px;padding:48px 20px 65px}.wrap{padding:0 14px}.grid{grid-template-columns:1fr;gap:15px}.photo{height:220px}.toolbar{align-items:flex-start}.intro{font-size:13px}}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow">The beginning of our forever</div>
+      <h1 id="coupleName">Ema & Firlana</h1>
+      <p class="intro">Doa dan dukungan kalian sudah lebih dari cukup buat kami! Tapi buat teman-teman yang sempat bertanya soal kado pernikahan, kami sudah menyiapkan wishlist kecil berisi barang-barang yang kami butuhkan untuk rumah baru nanti. Terima kasih sudah ikut merayakan momen spesial ini bersama kami.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="toolbar">
+      <div class="count" id="countText">Memuat daftar kado…</div>
+      <div class="filters" id="filters">
+        <button class="filter active" data-category="Semua">Semua</button>
+        <button class="filter" data-category="Peralatan rumah tangga">Rumah tangga</button>
+        <button class="filter" data-category="Elektronik">Elektronik</button>
+        <button class="filter" data-category="Perlengkapan kamar">Kamar</button>
+        <button class="filter" data-category="Perlengkapan dapur">Dapur</button>
+      </div>
+    </div>
+    <section class="grid" id="giftGrid"><div class="empty">Menghubungkan daftar wishlist…</div></section>
+  </main>
+  <footer>With love and gratitude · Wedding Gift Wishlist<br>Hadiah bukanlah kewajiban. Doa dan kehadiran kalian sudah sangat berarti bagi kami.</footer>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h3 id="modalTitle">Send this gift</h3>
+      <p id="modalDesc">Silakan isi data berikut untuk mengajukan pilihan kado.</p>
+      <form id="claimForm">
+        <label for="guestName">Nama kamu *</label>
+        <input id="guestName" required maxlength="70" placeholder="Nama lengkap">
+        <label for="guestPhone">Nomor WhatsApp *</label>
+        <input id="guestPhone" required maxlength="25" placeholder="08xxxxxxxxxx">
+        <label for="guestNote">Pesan (opsional)</label>
+        <textarea id="guestNote" maxlength="300" placeholder="Tulis ucapan untuk kedua mempelai…"></textarea>
+        <div class="modal-actions">
+          <button type="button" class="send cancel" id="cancelBtn">Batal</button>
+          <button type="submit" class="send" id="confirmBtn">Konfirmasi pilihan</button>
+        </div>
+        <div class="notice">Pilihan akan ditandai Claimed setelah berhasil disimpan.</div>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    // 1) GANTI konfigurasi di bawah dengan Firebase Web App config milikmu.
+    const firebaseConfig = {
+      apiKey: "AIzaSyB8STmAhPHdQ0Fg38x0vBIlOIGQJ28TNmM",
+      authDomain: "wedding-wishlist-63d66.firebaseapp.com",
+      projectId: "wedding-wishlist-63d66",
+      storageBucket: "wedding-wishlist-63d66.firebasestorage.app",
+      messagingSenderId: "263134883711",
+      appId: "1:263134883711:web:761dcc5623032a016ab44a"
+    };
+
+    // 2) EDIT nama pasangan dan daftar barang di bagian ini.
+    const COUPLE_NAME = "Ema & Firlana";
+    const GIFTS = [
+      {id:"air-fryer", name:"Air Fryer", category:"Perlengkapan dapur", image:"assets/air-fryer.jpg"},
+      {id:"mesin-cuci", name:"Mesin Cuci", category:"Peralatan rumah tangga", image:"assets/mesin-cuci.jpg"},
+      {id:"kompor-gas", name:"Kompor Gas", category:"Perlengkapan dapur", image:"assets/kompor-gas.jpg"},
+      {id:"ac", name:"AC", category:"Elektronik", image:"assets/ac.jpg"},
+      {id:"rak-bumbu", name:"Rak Bumbu Set Dapur", category:"Perlengkapan dapur", image:"assets/rak-bumbu.jpg"},
+      {id:"cookware-set", name:"Cookware Set", category:"Perlengkapan dapur", image:"assets/cookware-set.jpg"},
+      {id:"pengharum-elektrik", name:"Pengharum Ruangan Elektrik", category:"Peralatan rumah tangga", image:"assets/pengharum-elektrik.jpg"},
+      {id:"rak-sabun", name:"Rak Sabun Kamar Mandi", category:"Peralatan rumah tangga", image:"assets/rak-sabun.jpg"},
+      {id:"alat-pembersih", name:"Alat Pembersih (sapu, pel, kemucing)", category:"Peralatan rumah tangga", image:"assets/alat-pembersih.jpg"},
+      {id:"sprei-bedcover", name:"Sprei & Bedcover Set", category:"Perlengkapan kamar", image:"assets/sprei-bedcover.jpg"},
+      {id:"bantal-guling", name:"Bantal & Guling", category:"Perlengkapan kamar", image:"assets/bantal-guling.jpg"},
+      {id:"lemari-pakaian", name:"Lemari Pakaian", category:"Perlengkapan kamar", image:"assets/lemari-pakaian.jpg"},
+      {id:"toolkit", name:"Toolkit Set Sederhana (obeng dkk)", category:"Peralatan rumah tangga", image:"assets/toolkit.jpg"},
+      {id:"lampu-emergency", name:"Lampu Emergency", category:"Elektronik", image:"assets/lampu-emergency.jpg"}
+    ];
+
+    document.getElementById("coupleName").textContent = COUPLE_NAME;
+    const grid = document.getElementById("giftGrid");
+    const countText = document.getElementById("countText");
+    const backdrop = document.getElementById("modalBackdrop");
+    const form = document.getElementById("claimForm");
+    const confirmBtn = document.getElementById("confirmBtn");
+    const toast = document.getElementById("toast");
+    let activeCategory = "Semua";
+    let selectedGift = null;
+    let db = null;
+    let firestoreReady = false;
+    let claimedIds = new Set();
+
+    function showToast(message){ toast.textContent=message; toast.classList.add("show"); setTimeout(()=>toast.classList.remove("show"),3800); }
+    function closeModal(){backdrop.classList.remove("show");form.reset();selectedGift=null;confirmBtn.disabled=false;confirmBtn.textContent="Konfirmasi pilihan";}
+    function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+    function render(){
+      const visible = GIFTS.filter(g=>activeCategory==="Semua"||g.category===activeCategory);
+      const claimedCount = GIFTS.filter(g=>claimedIds.has(g.id)).length;
+      countText.textContent = `${GIFTS.length-claimedCount} dari ${GIFTS.length} kado masih tersedia`;
+      if(!visible.length){grid.innerHTML='<div class="empty">Belum ada barang dalam kategori ini.</div>';return;}
+      grid.innerHTML=visible.map(g=>{
+        const claimed=claimedIds.has(g.id);
+        return `<article class="card">
+          <div class="photo"><img src="${escapeHtml(g.image)}" alt="${escapeHtml(g.name)}" loading="lazy" onerror="this.alt='Foto tidak dapat dimuat'; this.style.opacity='0.25'"></div>
+          <div class="body">
+            <span class="status ${claimed?'claimed':''}">${claimed?'Claimed':'Available'}</span>
+            <h2>${escapeHtml(g.name)}</h2>
+            <div class="gift-spacer"></div>
+            <button class="send" data-gift="${escapeHtml(g.id)}" ${claimed?'disabled':''}>${claimed?'Sudah dipilih':'Send This Gift'}</button>
+          </div></article>`;
+      }).join("");
+      grid.querySelectorAll("[data-gift]").forEach(btn=>btn.addEventListener("click",()=>openClaim(btn.dataset.gift)));
+    }
+    function openClaim(id){
+      selectedGift=GIFTS.find(g=>g.id===id);
+      if(!selectedGift)return;
+      document.getElementById("modalTitle").textContent=selectedGift.name;
+      document.getElementById("modalDesc").textContent=`Kamu akan mengirimkan ${selectedGift.name} sebagai kado. Isi data berikut agar kami tahu dari siapa hadiah ini.`;
+      backdrop.classList.add("show");
+    }
+    document.getElementById("cancelBtn").addEventListener("click",closeModal);
+    backdrop.addEventListener("click",e=>{if(e.target===backdrop)closeModal();});
+    document.getElementById("filters").addEventListener("click",e=>{
+      const btn=e.target.closest("[data-category]");if(!btn)return;
+      activeCategory=btn.dataset.category;
+      document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===btn));render();
+    });
+
+    form.addEventListener("submit",async e=>{
+      e.preventDefault();if(!selectedGift)return;
+      if(!firestoreReady){showToast("Website belum tersambung ke Firebase. Ikuti panduan setup terlebih dahulu.");return;}
+      confirmBtn.disabled=true;confirmBtn.textContent="Menyimpan…";
+      const claim={itemId:selectedGift.id,itemName:selectedGift.name,guestName:document.getElementById("guestName").value.trim(),guestPhone:document.getElementById("guestPhone").value.trim(),note:document.getElementById("guestNote").value.trim(),createdAt:new Date().toISOString()};
+      try{
+        await window.__claimGift(selectedGift.id,claim);
+        claimedIds.add(selectedGift.id);render();closeModal();
+        showToast("Terima kasih! Pilihan kadomu berhasil dikonfirmasi.");
+      }catch(err){
+        console.error(err);
+        if(err.code==="already-claimed"||err.message?.includes("permission"))showToast("Maaf, kado ini baru saja dipilih orang lain atau konfigurasi akses belum benar.");
+        else showToast("Belum berhasil menyimpan. Periksa koneksi lalu coba lagi.");
+        confirmBtn.disabled=false;confirmBtn.textContent="Konfirmasi pilihan";
+      }
+    });
+
+    // Firebase is loaded only after the owner fills in firebaseConfig.
+    if(firebaseConfig.apiKey!=="GANTI_API_KEY"){
+      try{
+        const {initializeApp}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+        const {getFirestore,doc,getDoc,collection,runTransaction,onSnapshot}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+        const app=initializeApp(firebaseConfig);db=getFirestore(app);
+        async function claimGift(id,claim){
+          const itemRef=doc(db,"items",id);const claimRef=doc(db,"claims",id);
+          await runTransaction(db,async tx=>{
+            const itemSnap=await tx.get(itemRef);
+            if(!itemSnap.exists())throw new Error("Item belum diinisialisasi di Firestore.");
+            if(itemSnap.data().status==="claimed")throw Object.assign(new Error("Already claimed"),{code:"already-claimed"});
+            tx.update(itemRef,{status:"claimed"});
+            tx.set(claimRef,claim);
+          });
+        }
+        window.__claimGift=claimGift;
+        // Ensure item status docs exist; owner must seed them once from Firebase Console.
+        const refs=GIFTS.map(g=>doc(db,"items",g.id));
+        const snaps=await Promise.all(refs.map(r=>getDoc(r)));
+        claimedIds=new Set(snaps.filter(s=>s.exists()&&s.data().status==="claimed").map(s=>s.id));
+        firestoreReady=true;render();
+        onSnapshot(collection(db,"items"),snap=>{
+          claimedIds=new Set(snap.docs.filter(d=>d.data().status==="claimed").map(d=>d.id));render();
+        });
+      }catch(err){console.error(err);showToast("Gagal menghubungkan Firebase. Periksa konfigurasi dan Firestore Rules.");}
+    } else {
+      render();
+      showToast("Mode pratinjau: lengkapi konfigurasi Firebase agar klaim aktif.");
+    }
+  </script>
+</body>
+</html>
