@@ -130,7 +130,7 @@
   </div>
   <div class="toast" id="toast"></div>
 
-  <audio id="weddingMusic" src="assets/wedding-piano.mp3" loop preload="none"></audio>
+  <audio id="weddingMusic" src="assets/wedding-piano.mp3" loop preload="auto"></audio>
   <button class="music-control" type="button" id="musicToggle" aria-label="Putar musik">
     <span class="music-icon" id="musicIcon">▶</span>
     <span id="musicLabel">Putar musik</span>
@@ -191,34 +191,64 @@
       }
     });
 
-    // Musik latar: mulai setelah pengunjung menekan tombol (aturan autoplay browser).
+    // Musik: coba autoplay saat halaman dibuka. Jika browser memblokir,
+    // mulai pada interaksi pertama pengunjung (ketuk/klik layar).
     const weddingMusic = document.getElementById("weddingMusic");
     const musicToggle = document.getElementById("musicToggle");
     const musicIcon = document.getElementById("musicIcon");
     const musicLabel = document.getElementById("musicLabel");
+    weddingMusic.volume = 0.35;
+
+    function updateMusicButton() {
+      const playing = !weddingMusic.paused;
+      musicIcon.textContent = playing ? "Ⅱ" : "▶";
+      musicLabel.textContent = playing ? "Jeda musik" : "Putar musik";
+      musicToggle.setAttribute("aria-label", playing ? "Jeda musik" : "Putar musik");
+    }
+
+    function removeMusicFallback() {
+      document.removeEventListener("pointerdown", startMusicFromFirstTap);
+      document.removeEventListener("keydown", startMusicFromFirstTap);
+    }
+
+    async function startMusicFromFirstTap() {
+      if (!weddingMusic.paused) {
+        removeMusicFallback();
+        return;
+      }
+      try {
+        await weddingMusic.play();
+        updateMusicButton();
+        removeMusicFallback();
+      } catch (err) {
+        // Tombol Play tetap tersedia jika browser masih menolak pemutaran.
+      }
+    }
+
+    // Percobaan autoplay saat halaman dibuka.
+    weddingMusic.play().then(updateMusicButton).catch(() => {
+      // Autoplay bersuara ditolak browser; tunggu ketukan pertama di halaman.
+      document.addEventListener("pointerdown", startMusicFromFirstTap);
+      document.addEventListener("keydown", startMusicFromFirstTap);
+    });
 
     musicToggle.addEventListener("click", async () => {
       if (weddingMusic.paused) {
         try {
           await weddingMusic.play();
-          musicIcon.textContent = "Ⅱ";
-          musicLabel.textContent = "Jeda musik";
-          musicToggle.setAttribute("aria-label", "Jeda musik");
+          updateMusicButton();
+          removeMusicFallback();
         } catch (err) {
-          showToast("Musik belum bisa diputar. Coba tekan tombol sekali lagi.");
+          showToast("Musik belum bisa diputar. Pastikan file MP3 tersedia di folder assets.");
         }
       } else {
         weddingMusic.pause();
-        musicIcon.textContent = "▶";
-        musicLabel.textContent = "Putar musik";
-        musicToggle.setAttribute("aria-label", "Putar musik");
+        updateMusicButton();
       }
     });
 
-    weddingMusic.addEventListener("ended", () => {
-      musicIcon.textContent = "▶";
-      musicLabel.textContent = "Putar musik";
-    });
+    weddingMusic.addEventListener("play", updateMusicButton);
+    weddingMusic.addEventListener("pause", updateMusicButton);
 
     const grid = document.getElementById("giftGrid");
     const countText = document.getElementById("countText");
@@ -282,24 +312,4 @@
         console.error(err);
         if(err.code==="already-claimed"||err.message?.includes("permission"))showToast("Maaf, kado ini baru saja dipilih orang lain atau konfigurasi akses belum benar.");
         else showToast("Belum berhasil menyimpan. Periksa koneksi lalu coba lagi.");
-        confirmBtn.disabled=false;confirmBtn.textContent="Konfirmasi pilihan";
-      }
-    });
-
-    // Firebase is loaded only after the owner fills in firebaseConfig.
-    if(firebaseConfig.apiKey!=="Ganti-api-key"){
-      try{
-        const {initializeApp}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-        const {getFirestore,doc,getDoc,collection,runTransaction,onSnapshot}=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-        const app=initializeApp(firebaseConfig);db=getFirestore(app);
-        async function claimGift(id,claim){
-          const itemRef=doc(db,"items",id);const claimRef=doc(db,"claims",id);
-          await runTransaction(db,async tx=>{
-            const itemSnap=await tx.get(itemRef);
-            if(!itemSnap.exists())throw new Error("Item belum diinisialisasi di Firestore.");
-            if(itemSnap.data().status==="claimed")throw Object.assign(new Error("Already claimed"),{code:"already-claimed"});
-            tx.update(itemRef,{status:"claimed"});
-            tx.set(claimRef,claim);
-          });
-        }
-       
+        confirmBtn.disabled=false;confirmBtn.textContent="Konfirmas
