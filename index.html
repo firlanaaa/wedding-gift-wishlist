@@ -64,6 +64,12 @@
     }
 
     @media(max-width:560px){.hero{min-height:300px;padding:48px 20px 65px}.wrap{padding:0 14px}.grid{grid-template-columns:1fr;gap:15px}.photo{height:220px}.toolbar{align-items:flex-start}.intro{font-size:13px}}
+
+    .music-control{position:fixed;right:20px;bottom:20px;z-index:30;display:flex;align-items:center;gap:9px;border:1px solid rgba(184,149,104,.45);border-radius:30px;padding:11px 16px;background:rgba(255,255,255,.96);color:var(--green);box-shadow:0 8px 25px rgba(43,52,45,.14);font:600 12px "DM Sans",sans-serif;cursor:pointer}
+    .music-control .music-icon{font-size:15px;line-height:1}
+    .music-control:hover{background:#f5f0e8}
+    @media(max-width:560px){.music-control{right:14px;bottom:14px;padding:10px 14px}}
+
   </style>
 </head>
 <body>
@@ -124,6 +130,13 @@
   </div>
   <div class="toast" id="toast"></div>
 
+  <audio id="weddingMusic" src="assets/wedding-piano.mp3" loop preload="none"></audio>
+  <button class="music-control" type="button" id="musicToggle" aria-label="Putar musik">
+    <span class="music-icon" id="musicIcon">▶</span>
+    <span id="musicLabel">Putar musik</span>
+  </button>
+
+
   <script type="module">
     // 1) GANTI konfigurasi di bawah dengan Firebase Web App config milikmu.
     const firebaseConfig = {
@@ -177,6 +190,36 @@
         showToast(copied ? "Alamat pengiriman berhasil disalin." : "Belum bisa menyalin otomatis. Silakan salin alamat secara manual.");
       }
     });
+
+    // Musik latar: mulai setelah pengunjung menekan tombol (aturan autoplay browser).
+    const weddingMusic = document.getElementById("weddingMusic");
+    const musicToggle = document.getElementById("musicToggle");
+    const musicIcon = document.getElementById("musicIcon");
+    const musicLabel = document.getElementById("musicLabel");
+
+    musicToggle.addEventListener("click", async () => {
+      if (weddingMusic.paused) {
+        try {
+          await weddingMusic.play();
+          musicIcon.textContent = "Ⅱ";
+          musicLabel.textContent = "Jeda musik";
+          musicToggle.setAttribute("aria-label", "Jeda musik");
+        } catch (err) {
+          showToast("Musik belum bisa diputar. Coba tekan tombol sekali lagi.");
+        }
+      } else {
+        weddingMusic.pause();
+        musicIcon.textContent = "▶";
+        musicLabel.textContent = "Putar musik";
+        musicToggle.setAttribute("aria-label", "Putar musik");
+      }
+    });
+
+    weddingMusic.addEventListener("ended", () => {
+      musicIcon.textContent = "▶";
+      musicLabel.textContent = "Putar musik";
+    });
+
     const grid = document.getElementById("giftGrid");
     const countText = document.getElementById("countText");
     const backdrop = document.getElementById("modalBackdrop");
