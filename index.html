@@ -16,6 +16,16 @@
     h1{font:600 clamp(38px,6vw,62px)/1.1 "Playfair Display",serif;margin:16px 0 18px;color:#233a32}
     .intro{max-width:570px;margin:auto;color:#777b76;font-size:14px;line-height:1.9}
     .wrap{max-width:1120px;margin:-26px auto 70px;padding:0 22px;position:relative}
+
+    .shipping-card{max-width:760px;margin:0 auto 28px;padding:20px 22px;display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(43,52,45,.055)}
+    .shipping-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:50%;background:#f3eee6;color:var(--gold);font-size:24px}
+    .shipping-content{flex:1;min-width:0}
+    .shipping-label{font-size:9px;letter-spacing:.18em;color:var(--gold);font-weight:600;margin-bottom:5px}
+    .shipping-title{font:600 17px "Playfair Display",serif;color:var(--ink);margin-bottom:5px}
+    .shipping-address{font-size:12px;line-height:1.7;color:#646b65;margin:0}
+    .shipping-recipient{font-size:11px;color:var(--muted);margin-top:6px}
+    .copy-address{flex:0 0 auto;border:1px solid var(--line);border-radius:8px;background:#faf8f4;color:var(--green);padding:10px 13px;font:600 11px "DM Sans",sans-serif;cursor:pointer;white-space:nowrap}
+    .copy-address:hover{background:#f1ece3}
     .toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 0 22px;flex-wrap:wrap}
     .count{font-size:12px;color:var(--muted)} .filters{display:flex;gap:8px;flex-wrap:wrap}
     .filter{border:1px solid var(--line);background:#fff9;padding:8px 13px;border-radius:30px;color:#59665f;font:500 11px "DM Sans";cursor:pointer}
@@ -43,6 +53,16 @@
     .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#263c33;color:white;padding:12px 17px;border-radius:8px;font-size:12px;display:none;z-index:20;max-width:90%;text-align:center}
     .toast.show{display:block}
     @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+    @media(max-width:560px){
+      .shipping-card{margin:0 0 22px;padding:16px;gap:11px;align-items:flex-start;flex-wrap:wrap}
+      .shipping-icon{width:36px;height:36px;flex-basis:36px;font-size:21px}
+      .shipping-content{flex:1 1 calc(100% - 50px)}
+      .shipping-title{font-size:16px}
+      .shipping-address{font-size:11px}
+      .copy-address{margin-left:47px;padding:9px 12px}
+    }
+
     @media(max-width:560px){.hero{min-height:300px;padding:48px 20px 65px}.wrap{padding:0 14px}.grid{grid-template-columns:1fr;gap:15px}.photo{height:220px}.toolbar{align-items:flex-start}.intro{font-size:13px}}
   </style>
 </head>
@@ -52,11 +72,23 @@
       <div class="eyebrow">The beginning of our forever</div>
       <h1 id="coupleName">Ema & Firlana</h1>
       <p class="intro">Doa dan dukungan kalian sudah lebih dari cukup buat kami! Tapi buat teman-teman yang sempat bertanya soal kado pernikahan, kami sudah menyiapkan wishlist kecil berisi barang-barang yang kami butuhkan untuk rumah baru nanti. Terima kasih sudah ikut merayakan momen spesial ini bersama kami.</p>
-      <p class="intro">Alamat Pengiriman = Jl. Gatot Subroto, RT.005/RW.002, Jatake, Kec. Jatiuwung, Kota Tangerang, Banten 15136 (Ema - 087783957917)</p>
     </div>
   </header>
 
   <main class="wrap">
+
+    <section class="shipping-card" aria-label="Alamat pengiriman kado">
+      <div class="shipping-icon" aria-hidden="true">⌖</div>
+      <div class="shipping-content">
+        <div class="shipping-label">GIFT DELIVERY ADDRESS</div>
+        <div class="shipping-title">Alamat Pengiriman Kado</div>
+        <p class="shipping-address" id="shippingAddress">Jl. Gatot Subroto, RT.005/RW.002, Jatake, Kec. Jatiuwung, Kota Tangerang, Banten 15136</p>
+        <div class="shipping-recipient">Penerima: <strong>Ema</strong> · 087783957917</div>
+      </div>
+      <button class="copy-address" type="button" id="copyAddressBtn">
+        <span aria-hidden="true">▢</span> Salin alamat
+      </button>
+    </section>
     <div class="toolbar">
       <div class="count" id="countText">Memuat daftar kado…</div>
       <div class="filters" id="filters">
@@ -125,6 +157,26 @@
     ];
 
     document.getElementById("coupleName").textContent = COUPLE_NAME;
+
+    const copyAddressBtn = document.getElementById("copyAddressBtn");
+    copyAddressBtn.addEventListener("click", async () => {
+      const address = document.getElementById("shippingAddress").textContent.trim()
+        + " (Penerima: Ema - 087783957917)";
+      try {
+        await navigator.clipboard.writeText(address);
+        showToast("Alamat pengiriman berhasil disalin.");
+        copyAddressBtn.innerHTML = '<span aria-hidden="true">✓</span> Tersalin';
+        setTimeout(() => copyAddressBtn.innerHTML = '<span aria-hidden="true">▢</span> Salin alamat', 2200);
+      } catch (err) {
+        const temp = document.createElement("textarea");
+        temp.value = address;
+        document.body.appendChild(temp);
+        temp.select();
+        const copied = document.execCommand("copy");
+        temp.remove();
+        showToast(copied ? "Alamat pengiriman berhasil disalin." : "Belum bisa menyalin otomatis. Silakan salin alamat secara manual.");
+      }
+    });
     const grid = document.getElementById("giftGrid");
     const countText = document.getElementById("countText");
     const backdrop = document.getElementById("modalBackdrop");
